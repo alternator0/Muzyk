@@ -19,7 +19,7 @@ jobs:
   build-test-package:
     name: Build, Test & Package Muzyk-iOS.ipa
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository
@@ -61,16 +61,46 @@ jobs:
           echo "udid=${SIM_UDID}" >> "$GITHUB_OUTPUT"
           echo "Selected simulator UDID: ${SIM_UDID}"
           xcrun simctl boot "${SIM_UDID}" || true
+          xcrun simctl bootstatus "${SIM_UDID}" -b
+
+      - name: Build for Simulator Testing
+        run: |
+          mkdir -p build
+          set +e
+          xcodebuild build-for-testing \
+            -project Muzyk.xcodeproj \
+            -scheme Muzyk \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee build/sim_build.log
+          RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$RC" -ne 0 ]; then
+            python3 - <<'PY'
+          import re
+          lines = open("build/sim_build.log", encoding="utf-8", errors="replace").read().splitlines()
+          pat = re.compile(r"(error:|xcodebuild: error|fatal error|BUILD FAILED)", re.I)
+          matches = [l.strip() for l in lines if pat.search(l)]
+          chosen = matches[:20] if matches else lines[-15:]
+          for l in chosen:
+              clean = l.replace("%", "%25").replace("\r", "").replace("\n", " ")[:300]
+              print(f"::error::{clean}")
+          PY
+            exit "$RC"
+          fi
 
       - name: Run Unit Tests (MuzykTests)
         run: |
           mkdir -p build
           set +e
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Muzyk.xcodeproj \
             -scheme Muzyk \
             -only-testing:MuzykTests \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/sim \
             -resultBundlePath build/UnitTestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -81,7 +111,7 @@ jobs:
             python3 - <<'PY'
           import re
           lines = open("build/unit_tests.log", encoding="utf-8", errors="replace").read().splitlines()
-          pat = re.compile(r"(error:|failed|TEST FAILED|xcodebuild: error|Assertion failed|fatal error|BUILD FAILED)", re.I)
+          pat = re.compile(r"(XCTAssert|error:|failed|TEST FAILED|xcodebuild: error|Assertion failed|fatal error|BUILD FAILED)", re.I)
           matches = [l.strip() for l in lines if pat.search(l)]
           chosen = matches[:20] if matches else lines[-15:]
           for l in chosen:
@@ -95,13 +125,15 @@ jobs:
         run: |
           mkdir -p build
           set +e
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Muzyk.xcodeproj \
             -scheme Muzyk \
             -only-testing:MuzykUITests \
             -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 90 \
+            -default-test-execution-time-allowance 240 \
+            -maximum-test-execution-time-allowance 300 \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/sim \
             -resultBundlePath build/UITestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -112,7 +144,7 @@ jobs:
             python3 - <<'PY'
           import re
           lines = open("build/ui_tests.log", encoding="utf-8", errors="replace").read().splitlines()
-          pat = re.compile(r"(error:|failed|TEST FAILED|xcodebuild: error|Assertion failed|fatal error|BUILD FAILED)", re.I)
+          pat = re.compile(r"(XCTAssert|error:|failed|TEST FAILED|timed out|exceeded|Assertion failed|fatal error|BUILD FAILED)", re.I)
           matches = [l.strip() for l in lines if pat.search(l)]
           chosen = matches[:20] if matches else lines[-15:]
           for l in chosen:

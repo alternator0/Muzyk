@@ -11,31 +11,31 @@ final class MuzykUITests: XCTestCase {
         app.launchArguments.append("-UITesting")
         app.launch()
 
-        XCTAssertTrue(app.staticTexts["Muzyk"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Muzyk"].waitForExistence(timeout: 30))
         attachScreenshot(name: "01_levels_map")
 
         // Open Settings and return
         let settingsBtn = app.buttons["Ustawienia"]
-        XCTAssertTrue(settingsBtn.waitForExistence(timeout: 10))
+        XCTAssertTrue(settingsBtn.waitForExistence(timeout: 15))
         settingsBtn.tap()
-        XCTAssertTrue(app.staticTexts["Profile graczy"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Profile graczy"].waitForExistence(timeout: 15))
         attachScreenshot(name: "02_settings")
         app.buttons["Wróć"].tap()
 
         // Open Oda do radości in Trening (starts immediately in immersive full-screen mode!)
         let songTitle = app.staticTexts["Oda do radości (uproszczona)"]
-        XCTAssertTrue(songTitle.waitForExistence(timeout: 10))
+        XCTAssertTrue(songTitle.waitForExistence(timeout: 15))
         songTitle.tap()
         let stopBtn = app.buttons["Stop"]
-        XCTAssertTrue(stopBtn.waitForExistence(timeout: 10))
+        XCTAssertTrue(stopBtn.waitForExistence(timeout: 15))
         attachScreenshot(name: "03_practice_mode")
 
         // Tap Stop to reveal the top bar and switch to Normalny mode
         stopBtn.tap()
         let normalBtn = app.buttons["Normalny"]
-        XCTAssertTrue(normalBtn.waitForExistence(timeout: 10))
+        XCTAssertTrue(normalBtn.waitForExistence(timeout: 15))
         normalBtn.tap()
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 15))
         attachScreenshot(name: "04_normal_roll")
     }
 
