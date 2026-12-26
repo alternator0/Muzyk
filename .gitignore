@@ -1,19 +1,23 @@
-# Android & Gradle
-/.gradle/
-/build/
-/app/build/
-/.kotlin/
-/local.properties
-*.hprof
-/captures/
-/.cxx/
+# Xcode & iOS
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+.build/
+*.ipa
+*.xcarchive
+*.xcuserstate
+xcuserdata/
 
-# Signing keys (NIGDY nie wrzucaj kluczy do repozytorium!)
+# Android local artifacts (keep signing rules safe)
+.gradle/
+.kotlin/
+app/
 *.jks
 *.keystore
 /keystore.properties
 
-# IDE
-/.idea/
-*.iml
+# OS / IDE
 .DS_Store
+.idea/
+*.iml
