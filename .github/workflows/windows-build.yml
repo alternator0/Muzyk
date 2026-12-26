@@ -237,7 +237,9 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          set -o pipefail
           TAG="${{ github.ref_name }}"
           TITLE="Muzyk Desktop ${TAG} (Windows + Linux)"
           NOTES=$(cat <<'EOF'
@@ -248,9 +250,17 @@ jobs:
           - **Linux (inne dystrybucje, 64-bit):** `Muzyk-Linux-1.0.0-x86_64.tar.gz` (rozpakuj i uruchom `./Muzyk/bin/Muzyk`)
           EOF
           )
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/* --clobber
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          run_gh() {
+            if ! out=$("$@" 2>&1); then
+              echo "$out"
+              echo "::error title=gh release::$(echo "$out" | tr '\n' ' ' | cut -c1-400)"
+              exit 1
+            fi
+            echo "$out"
+          }
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            run_gh gh release upload "$TAG" release-assets/* --repo "$GH_REPO" --clobber
+            run_gh gh release edit "$TAG" --repo "$GH_REPO" --title "$TITLE" --notes "$NOTES"
           else
-            gh release create "$TAG" release-assets/* --title "$TITLE" --notes "$NOTES" --latest=false
+            run_gh gh release create "$TAG" release-assets/* --repo "$GH_REPO" --title "$TITLE" --notes "$NOTES" --latest=false
           fi
