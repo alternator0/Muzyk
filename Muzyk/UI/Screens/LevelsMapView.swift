@@ -284,7 +284,7 @@ private struct CrownBadgeView: View {
 private struct SongTileCardView: View {
     @Environment(\.muzykPalette) private var palette
     let song: SongEntry
-    let levelUnlocked: Boolean
+    let levelUnlocked: Bool
     let progress: SongProgress?
     let audioState: AudioPlayerState
     let onSelect: (PlayMode) -> Void

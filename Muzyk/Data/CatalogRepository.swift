@@ -42,8 +42,9 @@ final class CatalogRepository {
     }
 
     func loadCatalog() -> CatalogData {
-        let bundledData = Bundle.main.url(forResource: "catalog", withExtension: "json")
-            .flatMap { try? Data(contentsOf: $0) }
+        let bundledUrl = Bundle.main.url(forResource: "catalog", withExtension: "json")
+            ?? Bundle(for: CatalogRepository.self).url(forResource: "catalog", withExtension: "json")
+        let bundledData = bundledUrl.flatMap { try? Data(contentsOf: $0) }
         let bundled = bundledData
             .flatMap { String(data: $0, encoding: .utf8) }
             .map { Self.parseCatalogJson($0) } ?? CatalogData()
@@ -201,12 +202,18 @@ final class CatalogRepository {
         let ext = (fileName as NSString).pathExtension
         let base = (fileName as NSString).deletingPathExtension
         let dir = ns.deletingLastPathComponent
-        if !dir.isEmpty && dir != "." {
-            if let url = Bundle.main.url(forResource: base, withExtension: ext, subdirectory: dir) {
+        let bundles = [Bundle.main, Bundle(for: CatalogRepository.self)]
+        for bundle in bundles {
+            if !dir.isEmpty && dir != "." {
+                if let url = bundle.url(forResource: base, withExtension: ext, subdirectory: dir) {
+                    return url
+                }
+            }
+            if let url = bundle.url(forResource: base, withExtension: ext) {
                 return url
             }
         }
-        return Bundle.main.url(forResource: base, withExtension: ext)
+        return nil
     }
 
     func syncFromRemote(baseUrl: String) async -> CatalogSyncResult {

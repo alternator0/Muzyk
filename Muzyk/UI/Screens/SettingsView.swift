@@ -329,8 +329,8 @@ struct SettingsView: View {
                                 set: { onRemoteCatalogUrlChange($0) }
                             ))
                             .textFieldStyle(.roundedBorder)
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
 
                             Button(action: onSyncCatalog) {
                                 if isSyncingCatalog {
@@ -367,8 +367,8 @@ struct SettingsView: View {
                                 set: { onGithubUpdateRepoChange($0) }
                             ))
                             .textFieldStyle(.roundedBorder)
-                            .autocapitalization(.none)
-                            .disableAutocorrection(true)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
 
                             HStack(spacing: 10) {
                                 Button(action: onCheckForUpdate) {

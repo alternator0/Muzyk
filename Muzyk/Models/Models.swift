@@ -394,7 +394,7 @@ struct PerformanceResult: Equatable {
     let totalNotes: Int
     let extraWrongHits: Int
     let starsEarned: Int
-    let isPerfect100: Boolean
+    let isPerfect100: Bool
     let isOfficialRecord: Bool
     let unrecordedReasonPl: String?
     let previousBestPercent: Int
@@ -403,8 +403,6 @@ struct PerformanceResult: Equatable {
     let unlockedNewLevelNumber: Int?
     let unlockedExtrasVault: Bool
 }
-
-typealias Boolean = Bool
 
 struct TimingCalibrationSettings: Equatable {
     var hitToleranceMs: Int = 240

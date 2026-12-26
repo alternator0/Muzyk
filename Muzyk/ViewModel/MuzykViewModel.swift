@@ -117,13 +117,15 @@ final class MuzykViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         self.midiManager = manager
-        manager.start(enableNetworkBridge: true)
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || ProcessInfo.processInfo.arguments.contains("-UITesting")
+        manager.start(enableNetworkBridge: !isRunningTests)
 
         startPlayTimeFlushLoop()
 
         // Silent background catalog sync if configured (does NOT send notifications or check app updates).
         let savedUrl = db.remoteCatalogBaseUrl
-        if savedUrl.hasPrefix("http") {
+        if !isRunningTests && savedUrl.hasPrefix("http") {
             Task {
                 await self.syncRemoteCatalogAsync()
             }
