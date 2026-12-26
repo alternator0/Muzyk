@@ -1,22 +1,25 @@
-# Muzyk
+# Muzyk (Windows)
 
-Aplikacja na Androida (8.0+) do nauki gry na pianinie z prawdziwym pianinem cyfrowym i plikami nutowymi MusicXML / MXL.
+Aplikacja na Windows (10 / 11, 64-bit) do nauki gry na pianinie z prawdziwym pianinem cyfrowym i plikami nutowymi MusicXML / MXL.
+
+> Szukasz innej platformy? Zobacz gałąź [`main`](https://github.com/alternator0/Muzyk/tree/main) (Android) lub [`ios`](https://github.com/alternator0/Muzyk/tree/ios) (iPhone / iPad).
 
 ## Instalacja
-1. Pobierz najnowszy plik `.apk` z zakładki **Releases** na GitHubie.
-2. Zainstaluj go na telefonie lub tablecie z Androidem.
-3. Podłącz pianino cyfrowe kablem **USB-OTG** bezpośrednio do telefonu — albo przesyłaj nuty z komputera (przez Wi-Fi / USB) za pomocą opcjonalnego skryptu w folderze [`midi-bridge/`](midi-bridge/).
+1. Pobierz najnowszy plik instalatora **`Muzyk-Windows-*.msi`** z zakładki [**Releases**](https://github.com/alternator0/Muzyk/releases) (tag `windows-v*`).
+2. Uruchom instalator — instaluje się dla bieżącego użytkownika (bez uprawnień administratora), dodaje skrót na Pulpicie i w menu Start oraz zawiera wbudowane środowisko uruchomieniowe (nie wymaga osobnej instalacji Javy).
+3. Podłącz pianino cyfrowe kablem **USB** do komputera — aplikacja wykrywa urządzenie automatycznie co 2 sekundy (plug & play).
 
 ## Funkcje
-- Obsługa pianina cyfrowego przez **USB-MIDI** (plug & play) oraz opcjonalny mostek z komputera — [`midi-bridge/`](midi-bridge/).
+- Obsługa pianina cyfrowego bezpośrednio przez **USB-MIDI** (plug & play, automatyczne ponowne wykrywanie po podłączeniu kabla).
 - Czytanie plików `.musicxml`, `.xml` i `.mxl` (partie fortepianowe na dwie ręce, przedtakty, łuki, powtórki i wolty).
 - Trzy tryby: **Trening** (takt po takcie z płynnym przesuwaniem i auto-pętlą A–B), **Normalny** (stałe tempo, 4 uderzenia wstępne, ocena) oraz **Odsłuch** (**Odtwarzacz**).
-- Folder **Własne** — dodawanie własnych plików MusicXML działających w pełni offline.
+- Folder **Własne** — dodawanie własnych plików MusicXML z dysku działających w pełni offline.
 - Kalibracja opóźnienia (5 zielonych mignięć) i ręczna regulacja tolerancji.
 - Profile graczy (z możliwością wyłączenia bez usuwania postępów), poziomy, gwiazdki, korony, konfetti i tajemnicze motywy.
-- Statystyki gry oraz **ręczna aktualizacja aplikacji** w **Ustawieniach** (bez sklepu Google Play i bez powiadomień).
+- Statystyki gry oraz **ręczne sprawdzanie aktualizacji** w **Ustawieniach** (bez powiadomień i bez sprawdzania w tle).
+- Dane i postępy zapisywane są lokalnie w folderze `%APPDATA%\Muzyk\muzyk_data.json`.
 
-## Zrzuty ekranu
+## Zrzuty ekranu (wygląd wspólny z wersją mobilną)
 
 ### Tryb Treningu (pełny ekran podczas grania)
 ![Tryb Treningu](docs/screenshots/02_practice_mode.png)

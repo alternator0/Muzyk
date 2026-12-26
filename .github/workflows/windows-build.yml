@@ -1,0 +1,138 @@
+name: Windows Build & Release
+
+on:
+  push:
+    branches:
+      - windows
+    tags:
+      - "windows-v*"
+  pull_request:
+    branches:
+      - windows
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-msi:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Ensure WiX Toolset 3.14 is available
+        shell: pwsh
+        run: |
+          $candle = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if (-not $candle) {
+            Write-Host "Installing WiX Toolset 3.14..."
+            choco install wixtoolset --version=3.14.0 -y --no-progress
+            if ($LASTEXITCODE -ne 0) {
+              choco install wixtoolset -y --no-progress
+            }
+          }
+          $wixBin = Get-ChildItem -Path "C:\Program Files (x86)\WiX Toolset*\bin" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            Select-Object -First 1
+          if ($wixBin) {
+            Write-Host "Using WiX bin: $($wixBin.FullName)"
+            Add-Content -Path $env:GITHUB_PATH -Value $wixBin.FullName
+          } else {
+            Write-Host "::error::WiX Toolset bin directory not found after installation."
+            exit 1
+          }
+
+      - name: Prepare log directory
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path logs | Out-Null
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          ./gradlew.bat test --no-daemon --stacktrace 2>&1 | Tee-Object -FilePath logs/test.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $errLines = Get-Content logs/test.log | Select-String -Pattern "e: |ERROR:|FAILED|FAILURE:|Exception" | Select-Object -Last 25
+            foreach ($line in $errLines) {
+              $msg = ($line.Line -replace "`r|`n", " ").Trim()
+              if ($msg.Length -gt 0) {
+                Write-Host "::error title=Gradle test::$msg"
+              }
+            }
+            exit $code
+          }
+
+      - name: Build Windows MSI installer
+        shell: pwsh
+        run: |
+          ./gradlew.bat packageMsi --no-daemon --stacktrace 2>&1 | Tee-Object -FilePath logs/packageMsi.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $errLines = Get-Content logs/packageMsi.log | Select-String -Pattern "e: |ERROR:|FAILED|FAILURE:|Exception|jpackage|candle|light\.exe" | Select-Object -Last 30
+            foreach ($line in $errLines) {
+              $msg = ($line.Line -replace "`r|`n", " ").Trim()
+              if ($msg.Length -gt 0) {
+                Write-Host "::error title=packageMsi::$msg"
+              }
+            }
+            exit $code
+          }
+
+          $msi = Get-ChildItem -Path "build\compose\binaries\main\msi" -Filter "*.msi" | Select-Object -First 1
+          if (-not $msi) {
+            Write-Host "::error::No .msi file produced in build\compose\binaries\main\msi"
+            exit 1
+          }
+          $outName = "Muzyk-Windows-1.0.0.msi"
+          Copy-Item -Path $msi.FullName -Destination $outName -Force
+          $size = (Get-Item $outName).Length
+          Write-Host "Built $outName ($size bytes)"
+          if ($size -lt 10MB) {
+            Write-Host "::error::$outName is unexpectedly small ($size bytes)"
+            exit 1
+          }
+
+      - name: Upload MSI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muzyk-Windows-msi
+          path: Muzyk-Windows-1.0.0.msi
+          if-no-files-found: error
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muzyk-Windows-logs
+          path: logs/
+          if-no-files-found: ignore
+
+      - name: Publish GitHub Release on windows-v* tag
+        if: startsWith(github.ref, 'refs/tags/windows-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $asset = "Muzyk-Windows-1.0.0.msi"
+          $notes = "Instalator Windows ($asset, Windows 10/11 64-bit) z wbudowanym środowiskiem uruchomieniowym — wystarczy pobrać i zainstalować, bez ręcznego instalowania Javy. Obsługa pianina cyfrowego przez USB-MIDI (plug & play)."
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset --clobber
+          } else {
+            gh release create $tag $asset --title "Muzyk Windows $tag" --notes $notes --latest=false
+          }
