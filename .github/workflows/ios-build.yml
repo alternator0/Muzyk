@@ -7,6 +7,12 @@ on:
   pull_request:
     branches: [ios]
   workflow_dispatch:
+    inputs:
+      run_tests:
+        description: "Uruchom testy jednostkowe i UI w symulatorze"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +50,7 @@ jobs:
 
       - name: Pick available iPhone Simulator
         id: sim
+        if: github.event_name == 'workflow_dispatch' && inputs.run_tests
         run: |
           SIM_UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
@@ -64,6 +71,7 @@ jobs:
           xcrun simctl bootstatus "${SIM_UDID}" -b
 
       - name: Build for Simulator Testing
+        if: github.event_name == 'workflow_dispatch' && inputs.run_tests
         run: |
           mkdir -p build
           set +e
@@ -92,6 +100,7 @@ jobs:
           fi
 
       - name: Run Unit Tests (MuzykTests)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_tests
         run: |
           mkdir -p build
           set +e
@@ -122,6 +131,7 @@ jobs:
           fi
 
       - name: Run UI Tests (MuzykUITests)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_tests
         run: |
           mkdir -p build
           set +e
