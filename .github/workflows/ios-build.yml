@@ -11,10 +11,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test-package:
     name: Build, Test & Package Muzyk-iOS.ipa
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 25
 
     steps:
