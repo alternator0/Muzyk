@@ -25,7 +25,7 @@ Aplikacja na Androida (Kotlin + Jetpack Compose) do nauki gry na pianinie z obs�
 | ![Mapa poziomów](docs/screenshots/01_levels_map.png) | ![Ustawienia](docs/screenshots/04_settings.png) |
 
 ## Autor
-Konrad Frączek
+konrad.fraczek@protonmail.com
 
 ## Licencja
 Kod źródłowy projektu udostępniany jest na licencji **MIT** — zobacz plik [`LICENSE`](LICENSE) (© 2026 Konrad Frączek).
