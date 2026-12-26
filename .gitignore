@@ -1,0 +1,19 @@
+# Android & Gradle
+/.gradle/
+/build/
+/app/build/
+/.kotlin/
+/local.properties
+*.hprof
+/captures/
+/.cxx/
+
+# Signing keys (NIGDY nie wrzucaj kluczy do repozytorium!)
+*.jks
+*.keystore
+/keystore.properties
+
+# IDE
+/.idea/
+*.iml
+.DS_Store

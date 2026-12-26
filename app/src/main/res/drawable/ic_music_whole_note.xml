@@ -1,0 +1,11 @@
+<!-- Bravura SMuFL U+E0A2 (noteheadWhole), SIL OFL 1.1, github.com/steinbergmedia/bravura -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="14dp"
+    android:viewportWidth="422"
+    android:viewportHeight="250">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M216 0C83 0 0 55 0 123C0 190 57 250 206 250C370 250 422 193 422 123C422 52 309 0 216 0ZM111 62C122 27 159 22 190 22C259 22 314 96 314 156C314 163 313 169 312 175C307 200 293 217 268 223C258 226 247 227 237 227C228 227 220 226 211 223C194 218 178 209 164 197C156 190 149 183 143 175C123 152 108 118 108 86C108 78 109 70 111 62Z" />
+</vector>

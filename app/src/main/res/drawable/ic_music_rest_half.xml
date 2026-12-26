@@ -1,0 +1,11 @@
+<!-- Bravura SMuFL U+E4E4 (restHalf), SIL OFL 1.1, github.com/steinbergmedia/bravura -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="12dp"
+    android:viewportWidth="282"
+    android:viewportHeight="144">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="nonZero"
+        android:pathData="M282 118V26C282 11 270 0 256 0H26C11 0 0 11 0 26V118C0 132 11 144 26 144H256C270 144 282 132 282 118Z" />
+</vector>

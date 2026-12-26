@@ -1,0 +1,331 @@
+{
+  "catalogVersion": 1,
+  "levels": [
+    {
+      "level": 1,
+      "title": "Poziom 1 • Pierwsze kroki",
+      "songs": [
+        {
+          "id": "lvl01_01",
+          "title": "Wlazł kotek na płotek",
+          "composer": "Tradycyjna",
+          "file": "songs/lvl01_01.musicxml",
+          "defaultBpm": 96,
+          "durationSec": 22
+        },
+        {
+          "id": "lvl01_02",
+          "title": "Oda do radości (uproszczona)",
+          "composer": "L. van Beethoven",
+          "file": "songs/lvl01_02.musicxml",
+          "defaultBpm": 92,
+          "durationSec": 21
+        },
+        {
+          "id": "lvl01_03",
+          "title": "Panie Janie",
+          "composer": "Tradycyjna",
+          "file": "songs/lvl01_03.musicxml",
+          "defaultBpm": 96,
+          "durationSec": 30
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Poziom 2 • Rytm i znaki",
+      "songs": [
+        {
+          "id": "lvl02_01",
+          "title": "Mała Gwiazdka",
+          "composer": "Tradycyjna",
+          "file": "songs/lvl02_01.musicxml",
+          "defaultBpm": 100,
+          "durationSec": 29
+        },
+        {
+          "id": "lvl02_02",
+          "title": "Wesoły Walczyk w G",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl02_02.musicxml",
+          "defaultBpm": 104,
+          "durationSec": 14
+        },
+        {
+          "id": "lvl02_03",
+          "title": "Marsz Królewski",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl02_03.musicxml",
+          "defaultBpm": 98,
+          "durationSec": 20
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Poziom 3 • Dwie ręce",
+      "songs": [
+        {
+          "id": "lvl03_01",
+          "title": "Pierwszy Walc (2 ręce)",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl03_01.musicxml",
+          "defaultBpm": 92,
+          "durationSec": 16
+        },
+        {
+          "id": "lvl03_02",
+          "title": "Cicha Noc (łatwa)",
+          "composer": "F. Gruber",
+          "file": "songs/lvl03_02.musicxml",
+          "defaultBpm": 84,
+          "durationSec": 26
+        },
+        {
+          "id": "lvl03_03",
+          "title": "Deszczowy Poranek",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl03_03.musicxml",
+          "defaultBpm": 88,
+          "durationSec": 22
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Poziom 4 • Akordy i repetycje",
+      "songs": [
+        {
+          "id": "lvl04_01",
+          "title": "Menuet w G-dur (fragment)",
+          "composer": "Ch. Petzold / Bach",
+          "file": "songs/lvl04_01.musicxml",
+          "defaultBpm": 104,
+          "durationSec": 28
+        },
+        {
+          "id": "lvl04_02",
+          "title": "Wiosenny Taniec",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl04_02.musicxml",
+          "defaultBpm": 102,
+          "durationSec": 19
+        },
+        {
+          "id": "lvl04_03",
+          "title": "Ballada o Smoku",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl04_03.musicxml",
+          "defaultBpm": 90,
+          "durationSec": 21
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Poziom 5 • Klasyka i bas Alberti",
+      "songs": [
+        {
+          "id": "lvl05_01",
+          "title": "Dla Elizy (temat)",
+          "composer": "L. van Beethoven",
+          "file": "songs/lvl05_01.musicxml",
+          "defaultBpm": 108,
+          "durationSec": 13
+        },
+        {
+          "id": "lvl05_02",
+          "title": "Sonatina w C-dur (Alberti)",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl05_02.musicxml",
+          "defaultBpm": 100,
+          "durationSec": 19
+        },
+        {
+          "id": "lvl05_03",
+          "title": "Zielona Polana",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl05_03.musicxml",
+          "defaultBpm": 96,
+          "durationSec": 20
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "title": "Poziom 6 • Nowe tonacje i blues",
+      "songs": [
+        {
+          "id": "lvl06_01",
+          "title": "Kanon w D-dur (uproszczony)",
+          "composer": "J. Pachelbel",
+          "file": "songs/lvl06_01.musicxml",
+          "defaultBpm": 92,
+          "durationSec": 23
+        },
+        {
+          "id": "lvl06_02",
+          "title": "Mały Blues w C",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl06_02.musicxml",
+          "defaultBpm": 98,
+          "durationSec": 29
+        },
+        {
+          "id": "lvl06_03",
+          "title": "Wieczorna Kołysanka",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl06_03.musicxml",
+          "defaultBpm": 88,
+          "durationSec": 16
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "title": "Poziom 7 • Arpeggia i rytmy świata",
+      "songs": [
+        {
+          "id": "lvl07_01",
+          "title": "Preludium Arpeggio w C",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl07_01.musicxml",
+          "defaultBpm": 96,
+          "durationSec": 28
+        },
+        {
+          "id": "lvl07_02",
+          "title": "Zamek w Chmurach",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl07_02.musicxml",
+          "defaultBpm": 92,
+          "durationSec": 16
+        },
+        {
+          "id": "lvl07_03",
+          "title": "Bossa Młodego Pianisty",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl07_03.musicxml",
+          "defaultBpm": 104,
+          "durationSec": 21
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "title": "Poziom 8 • Szybkie palce",
+      "songs": [
+        {
+          "id": "lvl08_01",
+          "title": "Marsz Turecki (motyw)",
+          "composer": "W. A. Mozart",
+          "file": "songs/lvl08_01.musicxml",
+          "defaultBpm": 112,
+          "durationSec": 17
+        },
+        {
+          "id": "lvl08_02",
+          "title": "Nocny Lot",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl08_02.musicxml",
+          "defaultBpm": 102,
+          "durationSec": 21
+        },
+        {
+          "id": "lvl08_03",
+          "title": "Ragtime Zabawa",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl08_03.musicxml",
+          "defaultBpm": 108,
+          "durationSec": 18
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Poziom 9 • Przed bramą mistrzów",
+      "songs": [
+        {
+          "id": "lvl09_01",
+          "title": "Etiuda Gwiazd",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl09_01.musicxml",
+          "defaultBpm": 108,
+          "durationSec": 31
+        },
+        {
+          "id": "lvl09_02",
+          "title": "Tango Klawiszy",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl09_02.musicxml",
+          "defaultBpm": 106,
+          "durationSec": 18
+        },
+        {
+          "id": "lvl09_03",
+          "title": "Skarb Oceanu",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl09_03.musicxml",
+          "defaultBpm": 104,
+          "durationSec": 16
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "title": "Poziom 10 • Mistrz Klawiszy",
+      "songs": [
+        {
+          "id": "lvl10_01",
+          "title": "Fantazja Mistrzów",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl10_01.musicxml",
+          "defaultBpm": 110,
+          "durationSec": 26
+        },
+        {
+          "id": "lvl10_02",
+          "title": "Jazzowy Finał",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl10_02.musicxml",
+          "defaultBpm": 112,
+          "durationSec": 24
+        },
+        {
+          "id": "lvl10_03",
+          "title": "Korona Pianisty",
+          "composer": "Muzyk Studio",
+          "file": "songs/lvl10_03.musicxml",
+          "defaultBpm": 116,
+          "durationSec": 25
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "id": "extra_01",
+      "title": "Kosmiczny Kryształ",
+      "composer": "Bonus — Schowek Inne",
+      "file": "songs/extra_01.musicxml",
+      "defaultBpm": 108,
+      "durationSec": 24
+    },
+    {
+      "id": "extra_02",
+      "title": "Pixelowa Przygoda",
+      "composer": "Bonus — Schowek Inne",
+      "file": "songs/extra_02.musicxml",
+      "defaultBpm": 118,
+      "durationSec": 22
+    },
+    {
+      "id": "extra_03",
+      "title": "Tajemniczy Walc",
+      "composer": "Bonus — Schowek Inne",
+      "file": "songs/extra_03.musicxml",
+      "defaultBpm": 102,
+      "durationSec": 14
+    }
+  ]
+}
