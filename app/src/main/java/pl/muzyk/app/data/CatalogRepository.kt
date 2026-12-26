@@ -3,6 +3,7 @@ package pl.muzyk.app.data
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import pl.muzyk.app.BuildConfig
 import pl.muzyk.app.engine.ProgressionRules
 import pl.muzyk.app.model.CatalogData
 import pl.muzyk.app.model.LevelDef
@@ -250,8 +251,12 @@ class CatalogRepository(private val context: Context) {
     }
 
     companion object {
-        /** Placeholder GitHub RAW URL — user swaps in their repo link once uploaded to GitHub. */
-        const val DEFAULT_REMOTE_BASE_URL = ""
+        /** Default GitHub RAW URL derived from MUZYK_GITHUB_REPO in gradle.properties. */
+        val DEFAULT_REMOTE_BASE_URL: String = if (BuildConfig.DEFAULT_GITHUB_REPO.isNotBlank()) {
+            "https://raw.githubusercontent.com/${BuildConfig.DEFAULT_GITHUB_REPO}/main"
+        } else {
+            ""
+        }
 
         @Suppress("UNCHECKED_CAST")
         fun parseCatalogJson(jsonText: String): CatalogData {
