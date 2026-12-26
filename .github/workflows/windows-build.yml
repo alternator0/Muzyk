@@ -1,4 +1,4 @@
-name: Windows Build & Release
+name: Desktop Build & Release (Windows + Linux)
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - windows
     tags:
       - "windows-v*"
+      - "desktop-v*"
   pull_request:
     branches:
       - windows
@@ -15,11 +16,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: windows-build-${{ github.ref }}
+  group: desktop-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-msi:
+  build-windows:
     runs-on: windows-latest
     timeout-minutes: 25
 
@@ -60,17 +61,17 @@ jobs:
         shell: pwsh
         run: New-Item -ItemType Directory -Force -Path logs | Out-Null
 
-      - name: Run unit tests
+      - name: Run unit tests (Windows)
         shell: pwsh
         run: |
-          ./gradlew.bat test --no-daemon --stacktrace 2>&1 | Tee-Object -FilePath logs/test.log
+          ./gradlew.bat test --no-daemon --stacktrace 2>&1 | Tee-Object -FilePath logs/test-windows.log
           $code = $LASTEXITCODE
           if ($code -ne 0) {
-            $errLines = Get-Content logs/test.log | Select-String -Pattern "e: |ERROR:|FAILED|FAILURE:|Exception" | Select-Object -Last 25
+            $errLines = Get-Content logs/test-windows.log | Select-String -Pattern "e: |ERROR:|FAILED|FAILURE:|Exception" | Select-Object -Last 25
             foreach ($line in $errLines) {
               $msg = ($line.Line -replace "`r|`n", " ").Trim()
               if ($msg.Length -gt 0) {
-                Write-Host "::error title=Gradle test::$msg"
+                Write-Host "::error title=Gradle test (Windows)::$msg"
               }
             }
             exit $code
@@ -121,18 +122,135 @@ jobs:
           path: logs/
           if-no-files-found: ignore
 
-      - name: Publish GitHub Release on windows-v* tag
-        if: startsWith(github.ref, 'refs/tags/windows-v')
-        shell: pwsh
+  build-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Install Linux packaging tools
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
+
+      - name: Prepare log directory
+        run: mkdir -p logs
+
+      - name: Run unit tests (Linux)
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew test --no-daemon --stacktrace 2>&1 | tee logs/test-linux.log || {
+            code=$?
+            grep -E "e: |ERROR:|FAILED|FAILURE:|Exception" logs/test-linux.log | tail -n 25 | while IFS= read -r line; do
+              echo "::error title=Gradle test (Linux)::${line}"
+            done
+            exit "$code"
+          }
+
+      - name: Build Linux packages (.deb and portable .tar.gz)
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew packageDeb createDistributable --no-daemon --stacktrace 2>&1 | tee logs/package-linux.log || {
+            code=$?
+            grep -E "e: |ERROR:|FAILED|FAILURE:|Exception|jpackage|dpkg" logs/package-linux.log | tail -n 30 | while IFS= read -r line; do
+              echo "::error title=packageLinux::${line}"
+            done
+            exit "$code"
+          }
+
+          DEB_SRC=$(find build/compose/binaries/main/deb -maxdepth 1 -name "*.deb" | head -n 1)
+          if [ -z "$DEB_SRC" ]; then
+            echo "::error::No .deb file produced in build/compose/binaries/main/deb"
+            exit 1
+          fi
+          DEB_OUT="Muzyk-Linux-1.0.0-amd64.deb"
+          cp "$DEB_SRC" "$DEB_OUT"
+          DEB_SIZE=$(stat -c%s "$DEB_OUT")
+          echo "Built $DEB_OUT ($DEB_SIZE bytes)"
+          if [ "$DEB_SIZE" -lt 10485760 ]; then
+            echo "::error::$DEB_OUT is unexpectedly small ($DEB_SIZE bytes)"
+            exit 1
+          fi
+
+          APP_DIR=$(find build/compose/binaries/main/app -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          if [ -z "$APP_DIR" ]; then
+            echo "::error::No distributable directory produced in build/compose/binaries/main/app"
+            exit 1
+          fi
+          TGZ_OUT="Muzyk-Linux-1.0.0-x86_64.tar.gz"
+          tar -C build/compose/binaries/main/app -czf "$TGZ_OUT" "$(basename "$APP_DIR")"
+          TGZ_SIZE=$(stat -c%s "$TGZ_OUT")
+          echo "Built $TGZ_OUT ($TGZ_SIZE bytes)"
+          if [ "$TGZ_SIZE" -lt 10485760 ]; then
+            echo "::error::$TGZ_OUT is unexpectedly small ($TGZ_SIZE bytes)"
+            exit 1
+          fi
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muzyk-Linux-packages
+          path: |
+            Muzyk-Linux-1.0.0-amd64.deb
+            Muzyk-Linux-1.0.0-x86_64.tar.gz
+          if-no-files-found: error
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muzyk-Linux-logs
+          path: logs/
+          if-no-files-found: ignore
+
+  publish-release:
+    runs-on: ubuntu-latest
+    needs:
+      - build-windows
+      - build-linux
+    if: startsWith(github.ref, 'refs/tags/windows-v') || startsWith(github.ref, 'refs/tags/desktop-v')
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify release assets
+        run: |
+          ls -lh release-assets/
+          test -s release-assets/Muzyk-Windows-1.0.0.msi
+          test -s release-assets/Muzyk-Linux-1.0.0-amd64.deb
+          test -s release-assets/Muzyk-Linux-1.0.0-x86_64.tar.gz
+
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          $asset = "Muzyk-Windows-1.0.0.msi"
-          $notes = "Instalator Windows ($asset, Windows 10/11 64-bit) z wbudowanym środowiskiem uruchomieniowym — wystarczy pobrać i zainstalować, bez ręcznego instalowania Javy. Obsługa pianina cyfrowego przez USB-MIDI (plug & play)."
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $asset --clobber
-          } else {
-            gh release create $tag $asset --title "Muzyk Windows $tag" --notes $notes --latest=false
-          }
+          TAG="${{ github.ref_name }}"
+          TITLE="Muzyk Desktop ${TAG} (Windows + Linux)"
+          NOTES=$(cat <<'EOF'
+          Pakiety desktopowe z wbudowanym środowiskiem uruchomieniowym (nie wymagają ręcznej instalacji Javy). Obsługa pianina cyfrowego przez USB-MIDI (plug & play):
+
+          - **Windows (10/11, 64-bit):** `Muzyk-Windows-1.0.0.msi` (instalator dla bieżącego użytkownika, skrót na Pulpicie i w menu Start)
+          - **Linux (Debian / Ubuntu / Mint, 64-bit):** `Muzyk-Linux-1.0.0-amd64.deb` (`sudo apt install ./Muzyk-Linux-1.0.0-amd64.deb`)
+          - **Linux (inne dystrybucje, 64-bit):** `Muzyk-Linux-1.0.0-x86_64.tar.gz` (rozpakuj i uruchom `./Muzyk/bin/Muzyk`)
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" release-assets/* --title "$TITLE" --notes "$NOTES" --latest=false
+          fi

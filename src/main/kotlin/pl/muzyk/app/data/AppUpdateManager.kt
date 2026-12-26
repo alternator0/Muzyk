@@ -12,9 +12,9 @@ data class GitHubReleaseInfo(
     val tagName: String,
     val releaseName: String,
     val releaseNotes: String,
-    val msiName: String?,
-    val msiDownloadUrl: String?,
-    val msiSizeBytes: Long,
+    val assetName: String?,
+    val assetDownloadUrl: String?,
+    val assetSizeBytes: Long,
     val htmlUrl: String
 )
 
@@ -35,7 +35,8 @@ data class AppUpdateUiState(
 )
 
 /**
- * Strictly manual GitHub Releases checker for Windows `.msi` installers (zero background checks, zero notifications).
+ * Strictly manual GitHub Releases checker for Desktop (Windows `.msi` / Linux `.deb` & `.tar.gz`).
+ * Zero background checks, zero notifications.
  */
 class AppUpdateManager {
 
@@ -54,7 +55,7 @@ class AppUpdateManager {
                 connectTimeout = 8000
                 readTimeout = 12000
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "Muzyk-Windows")
+                setRequestProperty("User-Agent", "Muzyk-Desktop")
             }
             val code = conn.responseCode
             when (code) {
@@ -62,7 +63,7 @@ class AppUpdateManager {
                     val jsonText = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                     val info = parseReleasesListJson(jsonText)
                         ?: return@withContext Result.failure(
-                            IllegalStateException("Brak wydania Windows (.msi) w repozytorium $owner/$repo.")
+                            IllegalStateException("Brak wydania desktopowego (Windows/Linux) w repozytorium $owner/$repo.")
                         )
                     Result.success(info)
                 }
@@ -86,10 +87,16 @@ class AppUpdateManager {
     }
 
     fun openReleaseInBrowser(url: String) {
-        runCatching {
-            if (Desktop.isDesktopSupported()) {
+        val opened = runCatching {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 Desktop.getDesktop().browse(URI(url))
+                true
+            } else {
+                false
             }
+        }.getOrDefault(false)
+        if (!opened && isCurrentOsLinux()) {
+            runCatching { ProcessBuilder("xdg-open", url).start() }
         }
     }
 
@@ -99,6 +106,9 @@ class AppUpdateManager {
         const val APP_VERSION_CODE = 1
 
         private val SLUG_REGEX = Regex("^[A-Za-z0-9._-]+$")
+
+        fun isCurrentOsLinux(): Boolean =
+            System.getProperty("os.name", "").lowercase(Locale.ROOT).contains("linux")
 
         fun parseOwnerRepo(input: String): Pair<String, String>? {
             val trimmed = input.trim().trimEnd('/')
@@ -130,35 +140,52 @@ class AppUpdateManager {
         }
 
         @Suppress("UNCHECKED_CAST")
-        fun parseReleasesListJson(jsonText: String): GitHubReleaseInfo? {
+        fun parseReleasesListJson(
+            jsonText: String,
+            isLinuxOs: Boolean = isCurrentOsLinux()
+        ): GitHubReleaseInfo? {
             val parsed = SimpleJson.parse(jsonText.trimStart()) as? List<Any?> ?: return null
-            val releases = parsed.mapNotNull { it as? Map<String, Any?> }.mapNotNull { parseSingleReleaseObj(it) }
-            return releases.firstOrNull { !it.msiDownloadUrl.isNullOrBlank() }
-                ?: releases.firstOrNull { it.tagName.startsWith("windows-", ignoreCase = true) }
+            val releases = parsed.mapNotNull { it as? Map<String, Any?> }
+                .mapNotNull { parseSingleReleaseObj(it, isLinuxOs) }
+            return releases.firstOrNull { !it.assetDownloadUrl.isNullOrBlank() }
+                ?: releases.firstOrNull {
+                    it.tagName.startsWith("desktop-", ignoreCase = true) ||
+                        it.tagName.startsWith("windows-", ignoreCase = true)
+                }
         }
 
         @Suppress("UNCHECKED_CAST")
-        fun parseSingleReleaseObj(root: Map<String, Any?>): GitHubReleaseInfo? {
+        fun parseSingleReleaseObj(
+            root: Map<String, Any?>,
+            isLinuxOs: Boolean = isCurrentOsLinux()
+        ): GitHubReleaseInfo? {
             val tagName = (root["tag_name"] as? String)?.trim().orEmpty()
             if (tagName.isEmpty()) return null
             val releaseName = (root["name"] as? String)?.trim().orEmpty().ifBlank { tagName }
             val body = (root["body"] as? String)?.trim().orEmpty()
             val htmlUrl = (root["html_url"] as? String)?.trim().orEmpty()
 
-            val assets = (root["assets"] as? List<Any?>).orEmpty().mapNotNull { it as? Map<String, Any?> }
-            val chosenMsi = assets.firstOrNull { asset ->
-                val name = (asset["name"] as? String).orEmpty()
-                name.endsWith(".msi", ignoreCase = true) &&
-                    !(asset["browser_download_url"] as? String).isNullOrBlank()
+            val assets = (root["assets"] as? List<Any?>).orEmpty()
+                .mapNotNull { it as? Map<String, Any?> }
+                .filter { !(it["browser_download_url"] as? String).isNullOrBlank() }
+
+            fun findByExt(ext: String): Map<String, Any?>? = assets.firstOrNull { asset ->
+                (asset["name"] as? String).orEmpty().endsWith(ext, ignoreCase = true)
+            }
+
+            val chosenAsset = if (isLinuxOs) {
+                findByExt(".deb") ?: findByExt(".tar.gz") ?: findByExt(".msi")
+            } else {
+                findByExt(".msi")
             }
 
             return GitHubReleaseInfo(
                 tagName = tagName,
                 releaseName = releaseName,
                 releaseNotes = body,
-                msiName = (chosenMsi?.get("name") as? String)?.trim(),
-                msiDownloadUrl = (chosenMsi?.get("browser_download_url") as? String)?.trim(),
-                msiSizeBytes = (chosenMsi?.get("size") as? Number)?.toLong() ?: 0L,
+                assetName = (chosenAsset?.get("name") as? String)?.trim(),
+                assetDownloadUrl = (chosenAsset?.get("browser_download_url") as? String)?.trim(),
+                assetSizeBytes = (chosenAsset?.get("size") as? Number)?.toLong() ?: 0L,
                 htmlUrl = htmlUrl
             )
         }
@@ -179,6 +206,8 @@ class AppUpdateManager {
 
         private fun parseVersionParts(raw: String): List<Int> {
             val cleaned = raw.trim()
+                .removePrefix("desktop-v").removePrefix("DESKTOP-V")
+                .removePrefix("desktop-").removePrefix("DESKTOP-")
                 .removePrefix("windows-v").removePrefix("WINDOWS-V")
                 .removePrefix("windows-").removePrefix("WINDOWS-")
                 .removePrefix("v").removePrefix("V")

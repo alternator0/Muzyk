@@ -981,7 +981,7 @@ class MuzykViewModel {
         }
     }
 
-    // ==================== MANUAL GITHUB RELEASES CHECK (.msi) ====================
+    // ==================== MANUAL GITHUB RELEASES CHECK (WINDOWS / LINUX) ====================
 
     fun updateGithubUpdateRepo(repo: String) {
         db.githubUpdateRepo = repo
@@ -998,7 +998,7 @@ class MuzykViewModel {
         val repo = _uiState.value.githubUpdateRepo.ifBlank { _uiState.value.remoteCatalogUrl }
         scope.launch {
             _uiState.update {
-                it.copy(appUpdateUi = AppUpdateUiState(AppUpdatePhase.CHECKING, "Sprawdzanie najnowszej wersji Windows na GitHub..."))
+                it.copy(appUpdateUi = AppUpdateUiState(AppUpdatePhase.CHECKING, "Sprawdzanie najnowszej wersji na GitHub..."))
             }
             val res = appUpdateManager.checkLatestRelease(repo)
             val info = res.getOrElse { err ->
@@ -1021,7 +1021,7 @@ class MuzykViewModel {
                 return@launch
             }
 
-            val sizeLabel = AppUpdateManager.formatSizeMb(info.msiSizeBytes)
+            val sizeLabel = AppUpdateManager.formatSizeMb(info.assetSizeBytes)
             val suffix = if (sizeLabel.isNotBlank()) " ($sizeLabel)" else ""
             _uiState.update {
                 it.copy(
@@ -1029,8 +1029,8 @@ class MuzykViewModel {
                         phase = AppUpdatePhase.UPDATE_AVAILABLE,
                         latestTag = info.tagName,
                         releasePageUrl = info.htmlUrl,
-                        msiDownloadUrl = info.msiDownloadUrl,
-                        statusMessage = "Dostępna nowa wersja ${info.tagName}$suffix. Kliknij „Otwórz wydanie”, aby pobrać instalator .msi."
+                        msiDownloadUrl = info.assetDownloadUrl,
+                        statusMessage = "Dostępna nowa wersja ${info.tagName}$suffix. Kliknij „Otwórz wydanie”, aby pobrać nową wersję."
                     )
                 )
             }

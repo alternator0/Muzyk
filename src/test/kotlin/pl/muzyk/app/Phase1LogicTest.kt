@@ -1084,8 +1084,10 @@ class Phase1LogicTest {
     fun githubUpdateVersionComparisonHandlesSemverAndTags() {
         assertTrue(AppUpdateManager.isRemoteNewer("v1.1", "1.0"))
         assertTrue(AppUpdateManager.isRemoteNewer("windows-v1.1", "1.0.0"))
+        assertTrue(AppUpdateManager.isRemoteNewer("desktop-v1.1", "1.0.0"))
         assertTrue(AppUpdateManager.isRemoteNewer("v1.0.1", "1.0"))
         assertFalse(AppUpdateManager.isRemoteNewer("windows-v1.0", "1.0.0"))
+        assertFalse(AppUpdateManager.isRemoteNewer("desktop-v1.0.0", "1.0.0"))
         assertFalse(AppUpdateManager.isRemoteNewer("v1.0.0", "1.0"))
         assertTrue(AppUpdateManager.isRemoteNewer("1.10", "1.9"))
         assertTrue(AppUpdateManager.isRemoteNewer("v2.0-beta", "1.9"))
@@ -1093,7 +1095,7 @@ class Phase1LogicTest {
     }
 
     @Test
-    fun githubUpdateReleaseJsonSelectsWindowsMsiRelease() {
+    fun githubUpdateReleaseJsonSelectsWindowsMsiAndLinuxDeb() {
         val json = """
             [
               {
@@ -1111,7 +1113,7 @@ class Phase1LogicTest {
               },
               {
                 "tag_name": "windows-v1.2",
-                "name": "Muzyk Windows 1.2",
+                "name": "Muzyk Desktop 1.2",
                 "body": "Poprawki timingów i płynne przewijanie.",
                 "html_url": "https://github.com/jan/Muzyk/releases/tag/windows-v1.2",
                 "assets": [
@@ -1119,22 +1121,42 @@ class Phase1LogicTest {
                     "name": "Muzyk-Windows-1.2.0.msi",
                     "browser_download_url": "https://github.com/jan/Muzyk/releases/download/windows-v1.2/Muzyk-Windows-1.2.0.msi",
                     "size": 52000000
+                  },
+                  {
+                    "name": "Muzyk-Linux-1.2.0-amd64.deb",
+                    "browser_download_url": "https://github.com/jan/Muzyk/releases/download/windows-v1.2/Muzyk-Linux-1.2.0-amd64.deb",
+                    "size": 48000000
+                  },
+                  {
+                    "name": "Muzyk-Linux-1.2.0-x86_64.tar.gz",
+                    "browser_download_url": "https://github.com/jan/Muzyk/releases/download/windows-v1.2/Muzyk-Linux-1.2.0-x86_64.tar.gz",
+                    "size": 50000000
                   }
                 ]
               }
             ]
         """.trimIndent()
 
-        val info = AppUpdateManager.parseReleasesListJson(json)
-        assertNotNull(info)
-        assertEquals("windows-v1.2", info!!.tagName)
-        assertEquals("Muzyk Windows 1.2", info.releaseName)
-        assertEquals("Muzyk-Windows-1.2.0.msi", info.msiName)
+        val winInfo = AppUpdateManager.parseReleasesListJson(json, isLinuxOs = false)
+        assertNotNull(winInfo)
+        assertEquals("windows-v1.2", winInfo!!.tagName)
+        assertEquals("Muzyk Desktop 1.2", winInfo.releaseName)
+        assertEquals("Muzyk-Windows-1.2.0.msi", winInfo.assetName)
         assertEquals(
             "https://github.com/jan/Muzyk/releases/download/windows-v1.2/Muzyk-Windows-1.2.0.msi",
-            info.msiDownloadUrl
+            winInfo.assetDownloadUrl
         )
-        assertEquals(52000000L, info.msiSizeBytes)
+        assertEquals(52000000L, winInfo.assetSizeBytes)
+
+        val linuxInfo = AppUpdateManager.parseReleasesListJson(json, isLinuxOs = true)
+        assertNotNull(linuxInfo)
+        assertEquals("windows-v1.2", linuxInfo!!.tagName)
+        assertEquals("Muzyk-Linux-1.2.0-amd64.deb", linuxInfo.assetName)
+        assertEquals(
+            "https://github.com/jan/Muzyk/releases/download/windows-v1.2/Muzyk-Linux-1.2.0-amd64.deb",
+            linuxInfo.assetDownloadUrl
+        )
+        assertEquals(48000000L, linuxInfo.assetSizeBytes)
     }
 
     @Test

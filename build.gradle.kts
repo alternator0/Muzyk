@@ -36,7 +36,7 @@ compose.desktop {
         mainClass = "pl.muzyk.app.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Muzyk"
             packageVersion = "1.0.0"
             description = "Nauka gry na pianinie z nut"
@@ -65,6 +65,15 @@ compose.desktop {
                 dirChooser = true
                 upgradeUuid = "9a4c6e71-8c3d-4f5a-b2d1-7e3a9f8c4d12"
                 iconFile.set(project.file("src/main/resources/icon.ico"))
+            }
+
+            linux {
+                packageName = "muzyk"
+                debMaintainer = "konrad.fraczek@protonmail.com"
+                menuGroup = "AudioVideo;Music;Education;"
+                appCategory = "sound"
+                shortcut = true
+                iconFile.set(project.file("src/main/resources/icon.png"))
             }
         }
     }
