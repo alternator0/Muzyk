@@ -12,6 +12,18 @@ Aplikacja na Androida (Kotlin + Jetpack Compose) do nauki gry na pianinie z obs�
 - Ukryte statystyki gry w **Ustawieniach**.
 - **Ręczna aktualizacja z GitHub Releases** w **Ustawieniach** — bez sklepu Google Play i bez żadnych powiadomień.
 
+## Zrzuty ekranu
+
+### Tryb Treningu (pełny ekran podczas grania)
+![Tryb Treningu](docs/screenshots/02_practice_mode.png)
+
+### Tryb Normalny (rolka nut i pętla A–B)
+![Tryb Normalny](docs/screenshots/03_normal_roll.png)
+
+| Mapa poziomów | Ustawienia |
+| :---: | :---: |
+| ![Mapa poziomów](docs/screenshots/01_levels_map.png) | ![Ustawienia](docs/screenshots/04_settings.png) |
+
 ## Autor
 Konrad Frączek
 
